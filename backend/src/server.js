@@ -6,6 +6,7 @@ import { TransactionController } from './controllers/transactionController.js';
 import { BudgetController } from './controllers/budgetController.js';
 import { InvoiceController } from './controllers/invoiceController.js';
 import { GoalController } from './controllers/goalController.js';
+import { LoanController } from './controllers/loanController.js';
 
 const PORT = process.env.PORT || 5000;
 
@@ -178,6 +179,31 @@ const server = http.createServer(async (req, res) => {
 
       if (req.method === 'DELETE') {
         return GoalController.delete(req, jsonResponse, id);
+      }
+    }
+
+    // 8. Loans and debts
+    if (pathname === '/api/loans') {
+      if (req.method === 'GET') {
+        return LoanController.getAll(req, jsonResponse, query);
+      }
+      if (req.method === 'POST') {
+        const body = await parseBody(req);
+        return LoanController.create(req, jsonResponse, body);
+      }
+    }
+
+    if (pathname.startsWith('/api/loans/')) {
+      const parts = pathname.split('/').filter(Boolean);
+      const id = parts[2];
+      const action = parts[3];
+
+      if (action === 'payments' && req.method === 'POST') {
+        const body = await parseBody(req);
+        return LoanController.registerPayment(req, jsonResponse, id, body);
+      }
+      if (!action && req.method === 'DELETE') {
+        return LoanController.delete(req, jsonResponse, id);
       }
     }
 

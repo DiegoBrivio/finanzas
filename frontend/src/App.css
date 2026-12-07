@@ -2469,6 +2469,241 @@
   border-radius: var(--radius-sm);
 }
 
+.loans-view {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.loans-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.loan-summary-card .card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.loan-summary-value {
+  color: var(--text-primary);
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.loan-summary-alert .loan-summary-value {
+  color: var(--color-expense);
+}
+
+.loans-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.loans-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.loan-card {
+  min-width: 0;
+}
+
+.loan-card.loan-overdue {
+  border-color: var(--color-expense-border);
+}
+
+.loan-card .card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loan-card-header,
+.loan-card-title-wrap,
+.loan-balance-row,
+.loan-card-actions,
+.loan-payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.loan-card-title-wrap {
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.loan-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+
+.loan-card-title {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loan-creditor,
+.loan-original-value {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.loan-balance-value {
+  display: block;
+  color: var(--text-primary);
+  font-size: 20px;
+}
+
+.loan-progress-caption {
+  margin-top: -12px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+.loan-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.loan-details-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.loan-details-grid strong {
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.loan-notes {
+  color: var(--text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.loan-card-actions {
+  justify-content: flex-start;
+}
+
+.loan-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-left: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.loan-delete-btn:hover {
+  background: var(--color-expense-bg);
+  color: var(--color-expense);
+}
+
+.loan-payment-history {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+}
+
+.loan-payment-history summary {
+  color: var(--color-primary);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.loan-payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.loan-payment-row {
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.loan-payment-row strong {
+  color: var(--text-primary);
+}
+
+.loan-payment-breakdown {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.loan-payment-breakdown strong {
+  color: var(--text-primary);
+}
+
+.loan-payment-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.app-error-banner {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 1024px) {
+  .loans-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .loans-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .loans-action-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .loans-action-bar .btn {
+    width: 100%;
+  }
+
+  .loan-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -5,6 +5,7 @@ import type {
   Budget, 
   Invoice, 
   SavingsGoal, 
+  Loan,
   FinancialSummary 
 } from '../types/finance';
 import { api } from '../services/api';
@@ -18,6 +19,7 @@ interface FinanceContextType {
   budgets: Budget[];
   invoices: Invoice[];
   goals: SavingsGoal[];
+  loans: Loan[];
   loading: boolean;
   error: string | null;
   activeTab: string;
@@ -36,6 +38,12 @@ interface FinanceContextType {
   addGoal: (goal: Omit<SavingsGoal, 'id'>) => Promise<void>;
   contributeGoal: (id: string, amount: number) => Promise<void>;
   removeGoal: (id: string) => Promise<void>;
+  addLoan: (loan: Omit<Loan, 'id' | 'payments'>) => Promise<void>;
+  removeLoan: (id: string) => Promise<void>;
+  registerLoanPayment: (
+    loan: Loan,
+    payment: { amount: number; interest_amount: number; paid_at: string; notes?: string }
+  ) => Promise<void>;
   refreshData: () => Promise<void>;
   
   // Helpers
@@ -54,6 +62,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [goals, setGoals] = useState<SavingsGoal[]>([]);
+  const [loans, setLoans] = useState<Loan[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<string>('dashboard');
@@ -113,12 +122,13 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setLoading(true);
     setError(null);
     try {
-      const [sumData, txData, budData, invData, goalData] = await Promise.all([
+      const [sumData, txData, budData, invData, goalData, loanData] = await Promise.all([
         api.getSummary(currentProfileId),
         api.getTransactions(currentProfileId),
         api.getBudgets(currentProfileId),
         api.getInvoices(currentProfileId),
-        api.getGoals(currentProfileId)
+        api.getGoals(currentProfileId),
+        api.getLoans(currentProfileId)
       ]);
 
       setSummary(sumData);
@@ -126,6 +136,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setBudgets(budData);
       setInvoices(invData);
       setGoals(goalData);
+      setLoans(loanData);
     } catch (err: any) {
       console.error('Error fetching financial data:', err);
       setError(err.message || 'Error cargando datos');
@@ -216,6 +227,27 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     await refreshData();
   };
 
+  const addLoan = async (loan: Omit<Loan, 'id' | 'payments'>) => {
+    await api.createLoan({
+      ...loan,
+      profile_id: currentProfileId
+    });
+    await refreshData();
+  };
+
+  const removeLoan = async (id: string) => {
+    await api.deleteLoan(id);
+    await refreshData();
+  };
+
+  const registerLoanPayment = async (
+    loan: Loan,
+    payment: { amount: number; interest_amount: number; paid_at: string; notes?: string }
+  ) => {
+    await api.registerLoanPayment(loan, payment, currentProfileId, isCompany ? 'empresa' : 'personal');
+    await refreshData();
+  };
+
   // Format currency helper
   const formatMoney = useCallback((amount?: number): string => {
     if (amount === undefined || amount === null || isNaN(amount)) return '$0.00';
@@ -240,6 +272,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         budgets,
         invoices,
         goals,
+        loans,
         loading,
         error,
         activeTab,
@@ -256,6 +289,9 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         addGoal,
         contributeGoal,
         removeGoal,
+        addLoan,
+        removeLoan,
+        registerLoanPayment,
         refreshData,
         formatMoney,
         isPersonal,

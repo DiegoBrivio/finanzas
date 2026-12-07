@@ -149,6 +149,12 @@ En la barra superior puedes alternar con un solo clic entre:
 - Fondos con objetivos concretos (Fondo de Emergencia, Vacaciones, Tecnología, Inversión).
 - Botón de abono rápido (`+$50`, `+$100`, etc.) que actualiza el progreso y añade el movimiento financiero.
 
+### 🏦 Préstamos y Deudas (Personal y Empresa)
+- Registra obligaciones con acreedor, saldo original y pendiente, interés anual, cuota mensual y próximo vencimiento.
+- Cada pago guarda su historial, separa capital e intereses y registra el egreso en las transacciones del perfil.
+- El saldo se actualiza al abonar capital; si el pago cubre un vencimiento mensual, se avanza la fecha siguiente.
+- Los datos se mantienen separados por perfil personal o empresarial.
+
 ### 📈 Informes Financieros y Ratios
 - **Empresa**: Estado de Resultados (P&L), Margen EBITDA, estimación de IVA y cálculo de meses de supervivencia (Cash Runway).
 - **Personal**: Evaluación cuantitativa del balance de vida y análisis según la regla financiera 50/30/20.
@@ -177,6 +183,9 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ZPPqmxCLHG1ixn3n41SucA_tqwwENk6
    - **Output Directory**: `dist`
 3. En **Settings > Environment Variables**, agrega `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
 4. Haz clic en **Deploy**. ¡Listo para usarse desde cualquier teléfono o navegador!
+
+### Migración de préstamos
+Antes de usar el módulo de préstamos con Supabase, ejecuta el SQL de `supabase/migrations/20261207000000_create_loans.sql` en el SQL Editor del proyecto. Esta migración crea las tablas de préstamos y pagos, además de la función transaccional que registra un pago y su egreso asociado.
 
 ---
 
@@ -210,3 +219,7 @@ La interfaz ha sido optimizada para teléfonos móviles y pantallas táctiles:
 | `GET` | `/api/goals?profileId={id}` | Metas de ahorro personales |
 | `POST` | `/api/goals` | Crear meta de ahorro |
 | `POST` | `/api/goals/{id}/contribute` | Abonar dinero a una meta |
+| `GET` | `/api/loans?profileId={id}` | Préstamos del perfil con historial de pagos |
+| `POST` | `/api/loans` | Registrar una deuda o préstamo recibido |
+| `POST` | `/api/loans/{id}/payments` | Registrar pago, actualizar saldo y crear egreso |
+| `DELETE` | `/api/loans/{id}` | Eliminar préstamo y su historial |

@@ -23,6 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     budgets: isCompany ? 'Control Presupuestario por Centros' : 'Presupuestos Mensuales',
     invoices: 'Gestión de Cuentas por Cobrar y Pagar',
     goals: 'Objetivos Financieros y Metas de Ahorro',
+    loans: isCompany ? 'Préstamos del Negocio' : 'Préstamos Personales',
     reports: 'Informes Ejecutivos y Ratios de Liquidez'
   };
 

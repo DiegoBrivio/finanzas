@@ -71,6 +71,32 @@ export interface SavingsGoal {
   created_at?: string;
 }
 
+export interface LoanPayment {
+  id: string;
+  loan_id: string;
+  amount: number;
+  interest_amount: number;
+  paid_at: string;
+  notes?: string;
+  created_at?: string;
+}
+
+export interface Loan {
+  id: string;
+  profile_id: string;
+  name: string;
+  creditor: string;
+  original_amount: number;
+  current_balance: number;
+  annual_interest_rate: number;
+  monthly_payment?: number | null;
+  start_date: string;
+  next_payment_date?: string | null;
+  notes?: string;
+  payments?: LoanPayment[];
+  created_at?: string;
+}
+
 export interface CategoryBreakdown {
   category: string;
   amount: number;

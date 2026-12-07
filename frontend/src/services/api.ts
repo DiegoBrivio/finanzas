@@ -5,6 +5,8 @@ import type {
   Budget, 
   Invoice, 
   SavingsGoal, 
+  Loan,
+  LoanPayment,
   FinancialSummary,
   CategoryBreakdown,
   MonthlyTrend
@@ -576,5 +578,103 @@ export const api = {
       return false;
     }
     return true;
+  },
+
+  // Loans and debts owed by the active profile
+  async getLoans(profileId: string): Promise<Loan[]> {
+    const { data, error } = await supabase
+      .from('loans')
+      .select('*')
+      .eq('profile_id', profileId)
+      .order('next_payment_date', { ascending: true, nullsFirst: false });
+
+    if (error) {
+      console.error('Supabase getLoans error:', error);
+      throw new Error(`No se pudieron cargar las deudas: ${error.message}`);
+    }
+
+    const loans = (data || []) as Loan[];
+    if (loans.length === 0) return loans;
+
+    const { data: paymentData, error: paymentError } = await supabase
+      .from('loan_payments')
+      .select('*')
+      .in('loan_id', loans.map(loan => loan.id))
+      .order('paid_at', { ascending: false });
+
+    if (paymentError) {
+      console.error('Supabase getLoanPayments error:', paymentError);
+      throw new Error(`No se pudo cargar el historial de pagos: ${paymentError.message}`);
+    }
+
+    const paymentsByLoan = new Map<string, LoanPayment[]>();
+    for (const payment of (paymentData || []) as LoanPayment[]) {
+      const payments = paymentsByLoan.get(payment.loan_id) || [];
+      payments.push(payment);
+      paymentsByLoan.set(payment.loan_id, payments);
+    }
+
+    return loans.map(loan => ({
+      ...loan,
+      payments: paymentsByLoan.get(loan.id) || []
+    }));
+  },
+
+  async createLoan(loan: Omit<Loan, 'id' | 'payments'>): Promise<Loan> {
+    const newLoan = {
+      ...loan,
+      id: generateId('loan')
+    };
+
+    const { data, error } = await supabase
+      .from('loans')
+      .insert([newLoan])
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Supabase createLoan error:', error);
+      throw new Error(error.message);
+    }
+    return (data || newLoan) as Loan;
+  },
+
+  async deleteLoan(id: string): Promise<boolean> {
+    const { error } = await supabase
+      .from('loans')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error('Supabase deleteLoan error:', error);
+      throw new Error(error.message);
+    }
+    return true;
+  },
+
+  async registerLoanPayment(
+    loan: Loan,
+    payment: { amount: number; interest_amount: number; paid_at: string; notes?: string },
+    profileId: string,
+    profileType: 'personal' | 'empresa'
+  ): Promise<void> {
+    const { error } = await supabase.rpc('register_loan_payment', {
+      p_loan_id: loan.id,
+      p_profile_id: profileId,
+      p_payment_id: generateId('loan-payment'),
+      p_amount: payment.amount,
+      p_interest_amount: payment.interest_amount,
+      p_paid_at: payment.paid_at,
+      p_notes: payment.notes || '',
+      p_transaction_id: generateId('tx'),
+      p_category: profileType === 'empresa' ? 'Pago de préstamo empresarial' : 'Pago de deuda',
+      p_description: `Pago de deuda: ${loan.name} - ${loan.creditor}`,
+      p_account: profileType === 'empresa' ? 'Banco Corporativo' : 'Banco Principal'
+    });
+
+    if (error) {
+      console.error('Supabase registerLoanPayment error:', error);
+      throw new Error(`No se pudo registrar el pago: ${error.message}`);
+    }
   }
 };

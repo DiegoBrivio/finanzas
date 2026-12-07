@@ -15,15 +15,25 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
-  const { activeTab, setActiveTab, isCompany, invoices, budgets } = useFinance();
+  const { activeTab, setActiveTab, isCompany, invoices, budgets, loans } = useFinance();
 
   // Compute alert badges
   const pendingInvoicesCount = invoices.filter(i => i.status === 'pending' || i.status === 'overdue').length;
   const exceededBudgetsCount = budgets.filter(b => b.isExceeded).length;
+  const overdueLoansCount = loans.filter(
+    loan => loan.current_balance > 0 && loan.next_payment_date && loan.next_payment_date < new Date().toISOString().slice(0, 10)
+  ).length;
 
   const navItems: NavItem[] = [
     { id: 'dashboard', label: 'Panel Principal', icon: 'pie-chart' },
     { id: 'transactions', label: 'Transacciones', icon: 'credit-card' },
+    {
+      id: 'loans',
+      label: 'Préstamos y Deudas',
+      icon: 'credit-card',
+      badge: overdueLoansCount > 0 ? overdueLoansCount : undefined,
+      badgeColor: 'danger'
+    },
     { 
       id: 'budgets', 
       label: isCompany ? 'Presupuesto OPEX' : 'Presupuestos', 

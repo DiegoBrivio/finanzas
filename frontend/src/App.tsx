@@ -12,11 +12,12 @@ import { TransactionModal } from './components/transactions/TransactionModal';
 import { BudgetGrid } from './components/budgets/BudgetGrid';
 import { InvoiceTable } from './components/company/InvoiceTable';
 import { SavingsGoals } from './components/personal/SavingsGoals';
+import { LoansDashboard } from './components/loans/LoansDashboard';
 import { FinancialReports } from './components/reports/FinancialReports';
 import './App.css';
 
 const MainContent: React.FC = () => {
-  const { activeTab, loading, isCompany, theme } = useFinance();
+  const { activeTab, loading, error, isCompany, theme } = useFinance();
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -62,6 +63,9 @@ const MainContent: React.FC = () => {
       case 'goals':
         return <SavingsGoals />;
 
+      case 'loans':
+        return <LoansDashboard />;
+
       case 'reports':
         return <FinancialReports />;
 
@@ -96,6 +100,7 @@ const MainContent: React.FC = () => {
         />
 
         <main className="app-content-area">
+          {error && <div className="form-alert-error app-error-banner" role="alert">{error}</div>}
           {loading ? (
             <div className="loading-state-screen">
               <div className="spinner-large" />
