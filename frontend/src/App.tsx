@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FinanceProvider, useFinance } from './context/FinanceContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { Navbar } from './components/layout/Navbar';
@@ -19,6 +19,17 @@ const MainContent: React.FC = () => {
   const { activeTab, loading, isCompany, theme } = useFinance();
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsSidebarOpen(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSidebarOpen]);
 
   const renderActiveView = () => {
     switch (activeTab) {
@@ -63,8 +74,10 @@ const MainContent: React.FC = () => {
     <div className={`app-shell ${isCompany ? 'theme-empresa' : 'theme-personal'} ${theme}`}>
       {/* Mobile backdrop */}
       {isSidebarOpen && (
-        <div 
+        <button
+          type="button"
           className="mobile-backdrop" 
+          aria-label="Cerrar menú de navegación"
           onClick={() => setIsSidebarOpen(false)} 
         />
       )}
@@ -79,6 +92,7 @@ const MainContent: React.FC = () => {
         <Navbar 
           onOpenNewTransaction={() => setIsTxModalOpen(true)} 
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+          isSidebarOpen={isSidebarOpen}
         />
 
         <main className="app-content-area">

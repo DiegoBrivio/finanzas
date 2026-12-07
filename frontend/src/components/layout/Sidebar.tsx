@@ -60,7 +60,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
 
       <div className="sidebar-section-label">NAVEGACIÓN</div>
 
-      <nav className="sidebar-nav">
+      <nav id="primary-navigation" className="sidebar-nav" aria-label="Navegación principal">
         {navItems.map(item => {
           const isActive = activeTab === item.id;
           return (
@@ -68,6 +68,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onItemClick }) => {
               key={item.id}
               type="button"
               className={`sidebar-nav-item ${isActive ? 'active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => {
                 setActiveTab(item.id);
                 onItemClick?.();

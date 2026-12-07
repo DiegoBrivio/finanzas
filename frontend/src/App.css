@@ -2085,8 +2085,11 @@
     inset: 0;
     background: rgba(15, 23, 42, 0.55);
     backdrop-filter: blur(3px);
+    border: 0;
+    padding: 0;
     z-index: 90;
     animation: fadeIn 0.2s ease;
+    cursor: default;
   }
 
   /* Compact Navbar */
@@ -2107,8 +2110,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-color);
     background: var(--bg-subtle);
@@ -2135,8 +2138,8 @@
   }
 
   .navbar-icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
   }
 
   .navbar-btn-text {
@@ -2144,14 +2147,17 @@
   }
 
   .navbar-new-tx-btn {
-    padding: 8px 10px !important;
-    min-width: 36px;
-    height: 36px;
+    padding: 10px !important;
+    min-width: 44px;
+    height: 44px;
   }
 
   /* Profile Switcher Phone Adaptation */
   .profile-switcher-trigger {
-    padding: 3px 6px 3px 4px;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 4px 8px 4px 6px;
     gap: 4px;
   }
 
@@ -2182,17 +2188,18 @@
 
   /* KPI Cards Phone Layout */
   .kpi-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     margin-bottom: 16px;
   }
 
   .stat-card {
-    padding: 14px 16px;
+    min-width: 0;
+    padding: 14px 12px;
   }
 
   .stat-card-value {
-    font-size: 22px;
+    font-size: clamp(17px, 4vw, 22px);
   }
 
   /* Charts */
@@ -2433,6 +2440,10 @@
 
 /* Extra Small Phones (max-width: 420px) */
 @media (max-width: 420px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
   .navbar-title {
     max-width: 100px;
     font-size: 13px;
@@ -2445,6 +2456,27 @@
   .quick-actions-grid .btn {
     padding: 10px 12px;
     font-size: 12px;
+  }
+}
+
+/* Keyboard and motion accessibility */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.responsive-table-wrapper:focus-visible {
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

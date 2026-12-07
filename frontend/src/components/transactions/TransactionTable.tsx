@@ -81,6 +81,7 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({ onOpenNewTx 
             <div className="filter-search-col">
               <Input
                 placeholder="Buscar por descripción, concepto o notas..."
+                aria-label="Buscar movimientos por descripción, categoría o notas"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 icon="search"
@@ -95,7 +96,7 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({ onOpenNewTx 
                   { value: 'expense', label: '🔴 Solo Gastos' }
                 ]}
                 value={typeFilter}
-                onChange={e => setTypeFilter(e.target.value as any)}
+                onChange={e => setTypeFilter(e.target.value as 'all' | 'income' | 'expense')}
               />
             </div>
 
@@ -168,7 +169,12 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({ onOpenNewTx 
               </Button>
             </div>
           ) : (
-            <div className="responsive-table-wrapper">
+            <div
+              className="responsive-table-wrapper"
+              role="region"
+              aria-label="Tabla de movimientos. Desplázate horizontalmente para ver todas las columnas."
+              tabIndex={0}
+            >
               <table className="data-table">
                 <thead>
                   <tr>

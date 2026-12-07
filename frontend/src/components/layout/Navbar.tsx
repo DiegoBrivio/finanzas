@@ -7,9 +7,14 @@ import { Icon } from '../ui/Icon';
 interface NavbarProps {
   onOpenNewTransaction: () => void;
   onToggleSidebar?: () => void;
+  isSidebarOpen?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenNewTransaction, onToggleSidebar }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  onOpenNewTransaction,
+  onToggleSidebar,
+  isSidebarOpen = false
+}) => {
   const { activeTab, refreshData, loading, isCompany, theme, toggleTheme } = useFinance();
 
   const tabTitles: Record<string, string> = {
@@ -29,7 +34,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenNewTransaction, onToggleSi
             type="button" 
             className="navbar-mobile-toggle"
             onClick={onToggleSidebar}
-            aria-label="Toggle menu"
+            aria-label={isSidebarOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-controls="primary-navigation"
+            aria-expanded={isSidebarOpen}
           >
             <Icon name="layers" size={20} />
           </button>
